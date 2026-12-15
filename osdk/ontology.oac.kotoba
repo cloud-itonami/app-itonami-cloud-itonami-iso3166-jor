@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-jor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jordanmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-jor")
+  (:iri-base "https://itonami.cloud/ns/jordan-market-entry-compliance#")
+
+  (class :jordan-market-entry-compliance/CountryCultureCatalog
+    (:extends [:kotoba/Resource])
+    (:implements [:jordan-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jordan-market-entry-compliance/catalogEntryId)
+    (:required [:jordan-market-entry-compliance/catalogEntryId :jordan-market-entry-compliance/iso3Code :jordan-market-entry-compliance/category :jordan-market-entry-compliance/nameEn :jordan-market-entry-compliance/nameAr :jordan-market-entry-compliance/summary :jordan-market-entry-compliance/sourceUrl])
+    (:invariant "Every CountryCultureCatalog entry must have a non-null sourceUrl and retrievedAt; specBasisConfirmed must be true only if the entry exists i")
+    (:meaning "Enforces that every catalog entry cites a source URL actually fetched and read, with a retrieval timestamp; entries without spec-basis in cu"))
+
+  (class :jordan-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:jordan-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jordan-market-entry-compliance/phaseId)
+    (:required [:jordan-market-entry-compliance/phaseId :jordan-market-entry-compliance/phaseName :jordan-market-entry-compliance/phaseOrder :jordan-market-entry-compliance/status :jordan-market-entry-compliance/startedAt :jordan-market-entry-compliance/completedAt :jordan-market-entry-compliance/isBlocking :jordan-market-entry-compliance/verificationId])
+    (:invariant "A MarketEntryPhase with status 'completed' must have all preceding phases (by phaseOrder) also completed; no phase with isBlocking=true may")
+    (:meaning "Ensures that market-entry phases respect sequential ordering and that blocking phases prevent downstream progression."))
+
+  (class :jordan-market-entry-compliance/ProcurementRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:jordan-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jordan-market-entry-compliance/registryEntryId)
+    (:required [:jordan-market-entry-compliance/registryEntryId :jordan-market-entry-compliance/entityName :jordan-market-entry-compliance/entityType :jordan-market-entry-compliance/registrationDate :jordan-market-entry-compliance/complianceStatus :jordan-market-entry-compliance/taxClassification :jordan-market-entry-compliance/crossBorderEligible :jordan-market-entry-compliance/catalogEntryId])
+    (:invariant "Every AuditLedgerEntry must have immutable=true and a non-null payloadHash; no existing entry may be modified after creation.")
+    (:meaning "Guarantees that audit ledger entries are append-only and tamper-evident through cryptographic hashing."))
+
+  (class :jordan-market-entry-compliance/GovernanceOversightRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:jordan-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jordan-market-entry-compliance/oversightId)
+    (:required [:jordan-market-entry-compliance/oversightId :jordan-market-entry-compliance/decisionType :jordan-market-entry-compliance/decisionRationale :jordan-market-entry-compliance/decidedAt :jordan-market-entry-compliance/auditTrailHash :jordan-market-entry-compliance/policyVersion :jordan-market-entry-compliance/phaseId])
+    (:invariant "An IdentityVerification triggering a MarketEntryPhase must have verificationResult='passed' and verifiedAt within the validity window.")
+    (:meaning "Ensures that identity verifications used to trigger market-entry phases are not expired at the time of phase initiation."))
+
+  (class :jordan-market-entry-compliance/IdentityVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:jordan-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jordan-market-entry-compliance/verificationId)
+    (:required [:jordan-market-entry-compliance/verificationId :jordan-market-entry-compliance/entityRef :jordan-market-entry-compliance/verificationMethod :jordan-market-entry-compliance/verifiedAt :jordan-market-entry-compliance/verificationResult :jordan-market-entry-compliance/confidenceScore :jordan-market-entry-compliance/registryEntryId])
+    (:invariant "Every GovernanceOversightRecord must have a corresponding AuditLedgerEntry with matching auditTrailHash; decisions without audit entries are")
+    (:meaning "Requires that every governance decision is recorded in the audit ledger with a verifiable trail."))
+
+  (class :jordan-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:jordan-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :jordan-market-entry-compliance/ledgerEntryId)
+    (:required [:jordan-market-entry-compliance/ledgerEntryId :jordan-market-entry-compliance/actionType :jordan-market-entry-compliance/actorId :jordan-market-entry-compliance/occurredAt :jordan-market-entry-compliance/payloadHash :jordan-market-entry-compliance/immutable :jordan-market-entry-compliance/oversightId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable entry in the audit ledger recording compliance actions, decisions, and state transitions for transparency."))
+
+  (relation :jordan-market-entry-compliance/countryHasCatalogEntries
+    (:from :jordan-market-entry-compliance/CountryCultureCatalog)
+    (:to :jordan-market-entry-compliance/ProcurementRegistryEntry)
+    (:foreign-key :jordan-market-entry-compliance/catalogEntryId))
+
+  (relation :jordan-market-entry-compliance/marketEntryPhaseHasOversight
+    (:from :jordan-market-entry-compliance/MarketEntryPhase)
+    (:to :jordan-market-entry-compliance/GovernanceOversightRecord)
+    (:foreign-key :jordan-market-entry-compliance/phaseId))
+
+  (relation :jordan-market-entry-compliance/procurementEntryRequiresIdentity
+    (:from :jordan-market-entry-compliance/ProcurementRegistryEntry)
+    (:to :jordan-market-entry-compliance/IdentityVerification)
+    (:foreign-key :jordan-market-entry-compliance/registryEntryId))
+
+  (relation :jordan-market-entry-compliance/governanceDecisionLoggedInAudit
+    (:from :jordan-market-entry-compliance/GovernanceOversightRecord)
+    (:to :jordan-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :jordan-market-entry-compliance/oversightId))
+
+  (relation :jordan-market-entry-compliance/identityVerificationTriggersPhase
+    (:from :jordan-market-entry-compliance/IdentityVerification)
+    (:to :jordan-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :jordan-market-entry-compliance/verificationId))
+
+  (action :jordan-market-entry-compliance/register-culture-catalog-entry
+    (:target :jordan-market-entry-compliance/CountryCultureCatalog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new country-level cultural catalog entry with mandatory source URL and retrieval timestamp, enforcing the no-fabrication rule."))
+
+  (action :jordan-market-entry-compliance/advance-market-entry-phase
+    (:target :jordan-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition a market-entry phase from pending to in-progress or completed, validating that no blocking predecessor phases remain incomplete."))
+
+  (action :jordan-market-entry-compliance/submit-procurement-registration
+    (:target :jordan-market-entry-compliance/ProcurementRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new entity for public-sector procurement registration, initiating compliance verification and tax classification assignment."))
+
+  (action :jordan-market-entry-compliance/record-governance-decision
+    (:target :jordan-market-entry-compliance/GovernanceOversightRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a governance decision (approval, rejection, escalation, or waiver) with rationale and policy version, writing to the audit ledger."))
+
+  (action :jordan-market-entry-compliance/verify-entity-identity
+    (:target :jordan-market-entry-compliance/IdentityVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate or complete an identity verification for a registered entity using the specified verification method."))
+
+  (action :jordan-market-entry-compliance/append-audit-ledger-entry
+    (:target :jordan-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the audit ledger recording a compliance action with cryptographic payload hash."))
+
+)
