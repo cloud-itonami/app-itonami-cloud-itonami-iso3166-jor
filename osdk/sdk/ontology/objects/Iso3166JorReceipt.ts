@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementRegistryEntry } from './ProcurementRegistryEntry.js';
-import type { MarketEntryPhase } from './MarketEntryPhase.js';
+import type { Iso3166JorSchemeEntry } from './Iso3166JorSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,34 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace IdentityVerification {
+export namespace Iso3166JorReceipt {
   export type PropertyKeys =
-    | 'confidenceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityRef'
     | 'executionMode'
     | 'governanceStatus'
-    | 'registryEntryId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationId'
-    | 'verificationMethod'
-    | 'verificationResult'
     | 'verifiedAt';
 
   export interface Links {
-    readonly registryEntry: $SingleLinkAccessor<ProcurementRegistryEntry>;
-    readonly triggeredPhases: MarketEntryPhase.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166JorSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,12 +58,6 @@ export namespace IdentityVerification {
     /**
      *   property status: active
      *
-     *   display name: 'EntityRef'
-     */
-    readonly entityRef: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -77,9 +70,39 @@ export namespace IdentityVerification {
     /**
      *   property status: active
      *
-     *   display name: 'RegistryEntryId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registryEntryId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReceiptId'
+     */
+    readonly receiptId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,59 +118,41 @@ export namespace IdentityVerification {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationId'
-     */
-    readonly verificationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationMethod'
-     */
-    readonly verificationMethod: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationResult'
-     */
-    readonly verificationResult: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'VerifiedAt'
      */
     readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<IdentityVerification, IdentityVerification.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166JorReceipt, Iso3166JorReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IdentityVerification.Props = keyof IdentityVerification.Props,
-  > = $Osdk.Instance<IdentityVerification, OPTIONS, K>;
+    K extends keyof Iso3166JorReceipt.Props = keyof Iso3166JorReceipt.Props,
+  > = $Osdk.Instance<Iso3166JorReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IdentityVerification.Props = keyof IdentityVerification.Props,
+    K extends keyof Iso3166JorReceipt.Props = keyof Iso3166JorReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface IdentityVerification extends $ObjectTypeDefinition {
+export interface Iso3166JorReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'IdentityVerification';
-  primaryKeyApiName: 'verificationId';
+  apiName: 'Iso3166JorReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: IdentityVerification.ObjectSet;
-    props: IdentityVerification.Props;
-    linksType: IdentityVerification.Links;
-    strictProps: IdentityVerification.StrictProps;
-    requiredProps: 'verificationId';
-    apiName: 'IdentityVerification';
-    description: 'An identity verification record for entities entering the Jordanian public-sector market, ensuring required identity checks are satisfied.';
-    displayName: 'Identity Verification';
+    objectSet: Iso3166JorReceipt.ObjectSet;
+    props: Iso3166JorReceipt.Props;
+    linksType: Iso3166JorReceipt.Links;
+    strictProps: Iso3166JorReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166JorReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-JOR.';
+    displayName: 'ISO3166-JOR Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +160,24 @@ export interface IdentityVerification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registryEntry: $ObjectMetadata.Link<ProcurementRegistryEntry, false>;
-      triggeredPhases: $ObjectMetadata.Link<MarketEntryPhase, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166JorSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'verificationId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,12 +193,6 @@ export interface IdentityVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityRef'
-       */
-      entityRef: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -207,9 +205,39 @@ export interface IdentityVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegistryEntryId'
+       *   display name: 'OntologyVerificationState'
        */
-      registryEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReceiptId'
+       */
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,43 +253,25 @@ export interface IdentityVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationId'
-       */
-      verificationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationMethod'
-       */
-      verificationMethod: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationResult'
-       */
-      verificationResult: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'VerifiedAt'
        */
       verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.IdentityVerification';
+    rid: 'ri.Iso3166JorReceipt';
     status: 'ACTIVE';
-    titleProperty: 'verificationId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const IdentityVerification = {
+export const Iso3166JorReceipt = {
   type: 'object',
-  apiName: 'IdentityVerification',
+  apiName: 'Iso3166JorReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'verificationId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.IdentityVerification',
+    rid: 'ri.Iso3166JorReceipt',
   },
-} satisfies IdentityVerification & { internalDoNotUseMetadata: { rid: string } } as IdentityVerification;
+} satisfies Iso3166JorReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166JorReceipt;
